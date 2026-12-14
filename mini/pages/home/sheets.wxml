@@ -1,0 +1,112 @@
+<block wx:if="{{sheet==='intro'||sheet==='prefs'}}">
+ <view class="row"><image class="avatar" src="/assets/rice.png"/><view class="h1">{{sheet==='intro'?'到饭点儿啦':'口味与忌口'}}</view></view>
+ <view class="caption">写下常吃的和不吃的，用空格分开。随时可以在「我的」修改。</view>
+ <label>平时爱吃<input value="{{prefs.liked}}" placeholder="牛肉 日料 清淡" data-k="prefs.liked" bindinput="input"/></label>
+ <label>不吃什么<input value="{{prefs.avoid}}" placeholder="花生 香菜" data-k="prefs.avoid" bindinput="input"/></label>
+ <view class="line"><label class="flex">每餐预算（元）<input type="number" value="{{prefs.budget}}" bindinput="number" data-k="prefs.budget"/></label><label class="flex">减少重复（天）<input type="number" value="{{prefs.repeat}}" maxlength="2" bindinput="number" data-k="prefs.repeat"/></label></view>
+ <view class="note">{{notice}}</view>
+ <view class="btn" bindtap="prefSave">{{sheet==='intro'?'开始选餐':'保存偏好'}}</view>
+ <view wx:if="{{sheet==='intro'}}" class="link" data-v="skip" bindtap="prefSave">先跳过</view>
+</block>
+<block wx:elif="{{sheet==='place'}}">
+ <view class="h1">选择用餐地点</view><view class="caption">杭州试用版 · 门店及坐标为模拟数据，当前位置仅用于本次距离估算。</view>
+ <view class="row list green" bindtap="location" data-i="-1"><image class="small" src="/assets/locate-fixed-g.png"/>使用当前位置</view>
+ <view class="list line" wx:for="{{areas}}" wx:key="name" data-i="{{index}}" bindtap="location">杭州 · {{item.name}}<text>{{loc===item.name?'✓':'›'}}</text></view>
+</block>
+<block wx:elif="{{sheet==='filter'}}">
+ <view class="line"><text class="h1">这顿的要求</text><text bindtap="resetFilters">重置</text></view>
+ <view class="row"><input class="flex" placeholder="比如 1 公里内 30 元低油火锅" value="{{draft.text}}" data-k="draft.text" bindinput="input" bindconfirm="parseInput"/><text class="green strong" bindtap="parseInput">识别</text></view>
+ <view class="muted">本地提取关键词，识别后可以调整。</view>
+ <block wx:for="{{['想吃什么','预算上限（元）','直线距离（米）']}}" wx:key="*this">
+  <view class="line section"><text class="strong">{{item}}</text><view class="chip {{draft[['hardWant','hardBudget','hardRadius'][index]]?'selected':''}}" bindtap="flip" data-k="draft.{{['hardWant','hardBudget','hardRadius'][index]}}" data-v="{{draft[['hardWant','hardBudget','hardRadius'][index]]}}">{{draft[['hardWant','hardBudget','hardRadius'][index]]?'必须满足 ✓':'尽量满足'}}</view></view>
+  <input wx:if="{{!index}}" value="{{draft.want}}" placeholder="低油 火锅（空格分隔）" data-k="draft.want" bindinput="input"/>
+  <input wx:else value="{{index===1?draft.budget:draft.radius}}" type="number" placeholder="0 表示不限" data-k="{{index===1?'draft.budget':'draft.radius'}}" bindinput="number"/>
+ </block>
+ <view class="wrap"><text class="chip" wx:for="{{['健康','低油','火锅','高蛋白','日料','清淡']}}" wx:key="*this" bindtap="select" data-k="draft.want" data-v="{{draft.want+' '+item}}">+ {{item}}</text></view>
+ <label>今天不吃<input value="{{draft.avoid}}" data-k="draft.avoid" bindinput="input" placeholder="比如 虾"/></label>
+ <view class="btn" bindtap="apply">查看推荐</view>
+</block>
+<block wx:elif="{{sheet==='detail'&&detail}}">
+ <view class="line"><view class="h1">{{detail.name}}</view><text class="price">¥{{detail.price}}</text></view>
+ <view class="caption">{{detail.shop}} · {{detail.meters}} m · 示例门店</view>
+ <view class="panel">约 {{detail.kcal}} 千卡 · 蛋白质 {{detail.protein}} g<view class="muted">碳水 {{detail.carb}} g · 脂肪 {{detail.fat}} g</view></view>
+ <block wx:if="{{editDate}}">
+  <view class="caption">{{editDate}} · {{meals[editSlot]}}</view>
+  <view class="line"><view class="chip" bindtap="replace">指定换餐</view><view class="chip" bindtap="replace" data-v="random">转盘换餐</view><view class="chip" bindtap="swap">调换</view></view>
+ </block>
+ <view class="row seg section"><view class="flex center {{item===eating?'sel':''}}" wx:for="{{['堂食','外卖','自己做']}}" wx:key="*this" data-k="eating" data-v="{{item}}" bindtap="select">{{item}}</view></view>
+ <view wx:if="{{eating==='自己做'}}" class="caption">{{detail.recipe}}</view>
+ <view wx:else class="link" bindtap="merchant">复制菜名去{{eating==='堂食'?'地图':'外卖平台'}}搜索 ›</view>
+ <view class="note">{{notice}}</view>
+ <view class="btn" wx:if="{{chosen!==detail.id&&!editDate}}" bindtap="accept">就吃这个</view>
+ <block wx:elif="{{!editDate||editDate<=date}}">
+  <view class="line">实际花费（元）<input class="short" type="digit" value="{{paid}}" data-k="paid" bindinput="input"/></view>
+  <view class="btn" bindtap="logMeal">吃过了，记录{{meals[editDate?editSlot:slot]}}</view>
+  <view class="line section" wx:if="{{editDate}}"><text bindtap="replace" data-v="actual">实际吃了别的</text><text bindtap="logMeal" data-v="skip" data-i="{{detail.id}}">跳过本餐</text></view>
+ </block>
+ <view class="link muted" wx:if="{{!editDate}}" data-i="{{detail.id}}" bindtap="hideDish">不感兴趣，不再推荐</view>
+</block>
+<block wx:elif="{{sheet==='edit'}}">
+ <view class="h1">{{multi?'大家轮流加菜':'编辑转盘'}}</view>
+ <view class="caption">{{multi?'在一台手机上轮流添加选项。':''}}最多 8 项，切换分类会重新生成。自填内容请自行确认忌口。</view>
+ <view class="row seg"><view wx:for="{{modes}}" wx:key="*this" class="flex center {{mode===index?'sel':''}}" bindtap="switchMode" data-i="{{index}}">{{item}}</view></view>
+ <view class="wrap section"><text wx:for="{{pool}}" wx:key="label" data-i="{{index}}" class="chip selected" bindtap="removeChoice">{{item.label}}　×</text></view>
+ <view class="row"><input class="flex" maxlength="10" value="{{addText}}" placeholder="输入一个选项" data-k="addText" bindinput="input" bindconfirm="addChoice"/><text class="strong green" bindtap="addChoice">添加</text></view>
+ <view class="btn" bindtap="close">完成（{{pool.length}}）</view>
+</block>
+<block wx:elif="{{sheet==='random'}}">
+ <view class="h1">怎么玩？</view>
+ <view class="line list" data-k="smart" data-v="{{true}}" bindtap="select">智能随机 · 更偏向合口味的菜<text>{{smart?'✓':''}}</text></view>
+ <view class="line list" data-k="smart" data-v="{{false}}" bindtap="select">公平随机 · 每项机会相同<text>{{!smart?'✓':''}}</text></view>
+ <view class="line list" data-k="eliminating" data-v="{{eliminating}}" bindtap="flip">淘汰赛 · 每次淘汰一个<text>{{eliminating?'已开启':'开启'}}</text></view>
+ <view class="btn" bindtap="close">确定</view>
+</block>
+<view class="empty" wx:elif="{{sheet==='box'}}"><image class="avatar bounce" src="/assets/gift-on.png"/><view class="h2">饭团正在开盒…</view></view>
+<view class="empty" wx:elif="{{sheet==='result'}}">
+ <image class="avatar bounce" src="/assets/wave.png"/>
+ <view class="green">{{kind==='盲盒'?'盲盒开出':eliminating?'最后胜出':'今天就吃'}}</view>
+ <view class="h1">{{winner.label}}</view>
+ <view class="btn" bindtap="useWinner">{{editDate?'换成这道菜':winner.id>=0?'查看菜品':'就这么定了'}}</view>
+ <view class="link" bindtap="redraw">{{pool.length>1?'排除这项，再抽一次':'恢复全部选项'}}</view>
+</view>
+<block wx:elif="{{sheet==='replace'}}">
+ <view class="h1">{{actual?'实际吃了什么':'想换成什么'}}</view>
+ <input value="{{query}}" placeholder="搜索菜品或口味" bindinput="search"/>
+ <view class="caption" wx:if="{{!options.length}}">没有匹配项，换个关键词吧</view>
+ <view class="line list" wx:for="{{options}}" wx:key="id" data-i="{{item.id}}" bindtap="assignTap"><image class="thumb" mode="aspectFill" src="{{item.img}}"/><view class="flex">{{item.name}}<view class="muted">{{item.kcal}} 千卡 · 蛋白质 {{item.protein}} g</view></view>¥{{item.price}}</view>
+</block>
+<block wx:elif="{{sheet==='settings'}}">
+ <view class="h1">体验设置</view>
+ <view class="line list" wx:for="{{settingNames}}" wx:key="*this">{{item}}<switch color="#70953b" checked="{{s[switches[index]]}}" data-i="{{index}}" bindchange="toggle"/></view>
+ <view class="link on" bindtap="clear">清除所有本地数据</view>
+</block>
+<block wx:elif="{{sheet==='weight'}}">
+ <view class="h1">体重记录</view><view class="row"><input class="flex" type="digit" placeholder="今日体重 kg" value="{{weight}}" data-k="weight" bindinput="input"/><text class="green" bindtap="weigh">记录</text></view>
+ <view wx:for="{{s.weights}}" wx:key="date" class="line list">{{item.date}}<text>{{item.value}} kg</text></view>
+</block>
+<block wx:elif="{{sheet==='logs'}}">
+ <view class="h1">饮食记录</view><view class="caption" wx:if="{{!logs.length}}">吃过后打卡，记录会出现在这里。</view>
+ <view wx:for="{{logs}}" wx:key="index" class="line list"><view>{{item.name}} · {{item.skip?'跳过':'¥'+item.paid}}<view class="muted">{{item.date}} · {{meals[item.slot]}} · {{item.area}}</view></view><text class="on" data-i="{{index}}" bindtap="removeLog">撤销</text></view>
+</block>
+<block wx:elif="{{sheet==='saved'||sheet==='blocked'}}">
+ <view class="h1">{{sheet==='saved'?'我的收藏':'不感兴趣'}}</view><view class="caption" wx:if="{{sheet==='saved'?!saved.length:!blocked.length}}">这里还没有菜品</view>
+ <view wx:for="{{sheet==='saved'?saved:blocked}}" wx:key="id" class="line list" data-i="{{item.id}}" bindtap="{{sheet==='saved'?'details':'hideDish'}}"><image src="{{item.img}}" mode="aspectFill" class="thumb"/><text class="flex">{{item.name}}</text>{{sheet==='saved'?'查看 ›':'恢复'}}</view>
+</block>
+
+<block wx:if="{{sheet==='match'}}">
+ <view class="h1">双人默契挑战</view>
+ <view wx:if="{{matchStep===2}}" class="empty">
+  <image class="avatar" src="/assets/wave.png"/>
+  <view class="caption">已藏好第一份答案。请把手机递给另一位。</view>
+  <view class="btn" bindtap="select" data-k="matchStep" data-v="{{3}}">轮到我了</view>
+ </view>
+ <view wx:elif="{{matchStep===4}}">
+  <view class="caption">{{matchResult}}</view>
+  <view wx:if="{{winner}}" class="btn" bindtap="useWinner">就这么定了</view>
+  <view wx:else class="btn" bindtap="close">转盘二选一</view>
+ </view>
+ <block wx:else>
+  <view class="caption">第 {{matchStep===1?'一':'二'}} 位，请选择你最想吃的。</view>
+  <view class="line list" wx:for="{{pool}}" wx:key="label" bindtap="matchPick" data-i="{{index}}">{{item.label}}<text>›</text></view>
+ </block>
+</block>

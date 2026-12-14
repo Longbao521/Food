@@ -1,0 +1,32 @@
+<block wx:if="{{sheet==='config'}}">
+ <view class="h1">安排我的餐单</view>
+ <view class="h2">这次的目标</view>
+ <view class="wrap"><view wx:for="{{goals}}" wx:key="*this" class="chip {{cfg.goal===index?'selected':''}}" bindtap="select" data-k="cfg.goal" data-v="{{index}}">{{item}}</view></view>
+ <input wx:if="{{cfg.goal===8}}" value="{{cfg.custom}}" bindinput="input" data-k="cfg.custom" placeholder="目标关键词，例如 鱼 低油"/>
+ <view class="h2">周期与起始日</view>
+ <view class="wrap"><view wx:for="{{periods}}" wx:key="*this" class="chip {{cfg.days===item?'selected':''}}" bindtap="select" data-k="cfg.days" data-v="{{item}}">{{item}} 天</view></view>
+ <view class="line list">滚动安排未来 7 天<switch checked="{{cfg.rolling}}" color="#70953b" bindchange="input" data-k="cfg.rolling"/></view>
+ <view class="line" wx:if="{{!cfg.rolling}}"><picker mode="date" value="{{cfg.start}}" start="{{date}}" data-k="cfg.start" bindchange="input">{{cfg.start}} 起 ⌄</picker><input class="short" type="number" data-k="cfg.days" value="{{cfg.days}}" bindinput="number"/>天</view>
+ <view class="h2">用餐安排</view>
+ <view class="muted">点选要安排的餐次，预算按元填写。</view>
+ <view class="line matrix"><text>餐次</text><text>工作日</text><text>周末</text><text>预算</text><text>商圈</text></view>
+ <view class="line matrix" wx:for="{{meals}}" wx:key="*this">
+  <text>{{item}}</text>
+  <text class="check {{daysOn[index]?'selected':''}}" bindtap="flip" data-k="daysOn[{{index}}]" data-v="{{daysOn[index]}}">{{daysOn[index]?'✓':'–'}}</text>
+  <text class="check {{endsOn[index]?'selected':''}}" bindtap="flip" data-k="endsOn[{{index}}]" data-v="{{endsOn[index]}}">{{endsOn[index]?'✓':'–'}}</text>
+  <input type="number" value="{{cfg.budgets[index]}}" data-k="cfg.budgets[{{index}}]" bindinput="number"/>
+  <picker range="{{areas}}" range-key="name" value="{{cfg.places[index]}}" data-k="cfg.places[{{index}}]" bindchange="number">{{areas[cfg.places[index]].name}}⌄</picker>
+ </view>
+ <view class="line list">每周自由餐（后几天末餐）<picker range="{{[0,1,2,3,4,5,6,7]}}" value="{{cfg.free}}" bindchange="number" data-k="cfg.free">{{cfg.free}} 顿 ⌄</picker></view>
+ <view class="line section">口味优先<text>健康优先</text></view>
+ <slider value="{{cfg.balance}}" activeColor="#799537" block-size="18" data-k="cfg.balance" bindchange="number"/>
+ <view class="h2">营养规划</view>
+ <view class="row seg"><view class="center flex {{index===cfg.mode?'sel':''}}" wx:for="{{styles}}" wx:key="*this" bindtap="select" data-k="cfg.mode" data-v="{{index}}">{{item}}</view></view>
+ <view class="caption">{{cfg.mode===0?'按目标和口味安排，无需填写身体信息。':cfg.mode===1?'根据成人信息粗估每日能量需要。':'设置每日营养目标，按每餐比例尽量匹配。'}}</view>
+ <block wx:if="{{cfg.mode===1}}">
+  <view class="line list"><picker range="{{sexes}}" bindchange="number" value="{{cfg.sex}}" data-k="cfg.sex">性别 · {{sexes[cfg.sex]}} ⌄</picker><picker range="{{activities}}" bindchange="number" value="{{cfg.activity}}" data-k="cfg.activity">活动 · {{activities[cfg.activity]}} ⌄</picker></view>
+ </block>
+ <block wx:for="{{formLabels}}" wx:key="*this"><view wx:if="{{(cfg.mode===1&&index<4)||(cfg.mode===2&&index>=4)}}" class="line">{{item}}<input class="short" type="digit" value="{{cfg[numFields[index]]}}" data-k="cfg.{{numFields[index]}}" bindinput="number"/></view></block>
+ <view class="note">{{notice}} 计划仅供参考，生成后将替换现有计划。</view>
+ <view class="btn" bindtap="generate">生成 {{cfg.rolling?7:cfg.days}} 天餐单</view>
+</block>

@@ -1,0 +1,7 @@
+{
+  "appid": "touristappid",
+  "projectname": "fandian",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "mini/",
+  "setting": { "es6": true, "postcss": true, "minified": true, "useCompilerPlugins": ["typescript"] }
+}

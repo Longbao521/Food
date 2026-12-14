@@ -1,0 +1,27 @@
+<view class="pad">
+ <view class="line"><view class="title">{{s.plan.length?s.cfg.days+' 天餐单':'吃得好，也吃得巧'}}</view><text class="green" wx:if="{{s.plan.length}}" bindtap="config">重新安排 ›</text></view>
+ <block wx:if="{{!s.plan.length}}">
+  <image mode="aspectFill" class="banner" src="/assets/6.jpg"/>
+  <view class="h2">从一周的午餐开始</view>
+  <view class="caption">按口味、预算和目标配餐。临时想换口味，可以单换一餐，也能把两天的菜对调。</view>
+  <view class="btn" bindtap="config">创建我的计划</view>
+ </block>
+ <block wx:else>
+  <view class="line green panel"><text>{{goals[s.cfg.goal]}} · {{s.paused?'已暂停':s.cfg.rolling?'滚动更新':s.cfg.start+' 起'}}</text><view bindtap="pause">{{s.paused?'恢复':'暂停'}}</view></view>
+  <scroll-view scroll-x class="dates" scroll-into-view="day{{focus}}"><view wx:for="{{dateList}}" wx:key="date" id="day{{item.date}}" class="day {{focus===item.date?'sel':''}}" data-v="{{item.date}}" bindtap="day">{{item.name}}</view></scroll-view>
+  <view class="line green panel" wx:if="{{swapFrom}}">点选另一餐完成调换<text data-k="swapFrom" data-v="" bindtap="select">取消</text></view>
+  <view class="empty" wx:if="{{!daily.length}}">这天留给自己安排</view>
+  <view class="line list" wx:for="{{daily}}" wx:key="slot" data-i="{{item.slot}}" bindtap="planAction">
+   <image class="thumb big" mode="aspectFill" src="{{item.img}}"/><view class="flex"><view class="green">{{meals[item.slot]}} · {{item.place}} {{item.free?'· 自由餐':''}}</view><view class="h2">{{item.name}}</view></view>
+   <text>{{item.done||'换餐'}} ›</text>
+  </view>
+  <view class="caption">点击任意餐次可换菜、调换或打卡。自由餐放宽营养偏好，仍沿用忌口。</view>
+  <view class="note">{{notice}}</view>
+ </block>
+ <view class="line section"><text class="h2">今日摄入</text><text class="green" data-i="3" bindtap="tapTab">看周报 ›</text></view>
+ <view class="panel">
+  <view class="h2">{{stats.kcal}} {{target.kcal?'/ '+target.kcal:''}} 千卡</view>
+  <view class="caption">蛋白质 {{stats.protein}} g · 碳水 {{stats.carb}} g · 脂肪 {{stats.fat}} g</view>
+  <view wx:if="{{target.kcal}}" class="muted">日目标 {{target.protein}} g 蛋白质 · {{target.carb}} g 碳水 · {{target.fat}} g 脂肪</view>
+ </view>
+</view>

@@ -1,0 +1,38 @@
+<view class="app {{s.dark?'dark':''}} {{s.reduce?'still':''}}" style="padding-top:{{status}}px">
+ <view class="top row" style="height:{{nav}}px">
+  <block wx:if="{{tab===0}}">
+   <image class="logo" src="/assets/rice.png"/><text class="word">饭点儿</text>
+   <view class="location row" bindtap="open" data-v="place">{{loc==='当前位置'?loc:'杭州 · '+loc}}<image class="tiny" src="/assets/chevron-down.png"/></view>
+  </block>
+  <text wx:else class="word">{{tab===1?'玩一玩':tab===2?'饮食计划':'我的'}}</text>
+ </view>
+ <scroll-view class="body" scroll-y enhanced show-scrollbar="{{false}}" wx:if="{{tab===0}}">
+  <include src="today.wxml"/>
+ </scroll-view>
+ <scroll-view class="body" scroll-y wx:elif="{{tab===1}}">
+  <include src="play.wxml"/>
+ </scroll-view>
+ <scroll-view class="body" scroll-y wx:elif="{{tab===2}}">
+  <include src="plan.wxml"/>
+ </scroll-view>
+ <scroll-view class="body" scroll-y wx:else>
+  <include src="mine.wxml"/>
+ </scroll-view>
+ <view class="tabs row">
+  <view wx:for="{{tabs}}" wx:key="*this" class="tab {{tab===index?'on':''}}" bindtap="tapTab" data-i="{{index}}">
+   <image class="icon" src="/assets/{{bottomNames[index]}}{{tab===index?'-on':''}}.png"/>{{item}}
+  </view>
+ </view>
+ <view wx:if="{{sheet}}" class="overlay">
+  <view class="mask" bindtap="{{sheet==='box'||sheet==='intro'?'stop':'close'}}"></view>
+  <view class="sheet">
+   <view class="line head"><view class="handle"></view><image wx:if="{{sheet!=='box'}}" class="icon" src="/assets/x.png" bindtap="{{sheet==='intro'?'prefSave':'close'}}" data-v="skip"/></view>
+   <scroll-view class="sheetbody" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="inner">
+     <include src="sheets.wxml"/>
+     <include src="configure.wxml"/>
+    </view>
+   </scroll-view>
+  </view>
+ </view>
+</view>

@@ -1,0 +1,12 @@
+<view class="pad">
+ <view class="row section"><image src="/assets/rice.png" class="avatar"/><view><view class="h2">我的饭点儿</view><view class="muted">仅保存在本机 · 无需登录</view></view></view>
+ <view class="panel">
+  <view class="line"><text class="h2">近 7 天</text> {{stats.days===7?'🏅 一周全勤':stats.kinds>=5?'🏅 美食探索家':stats.count?'🏅 开始记录':'等你来打卡'}}</view>
+  <view class="line section"><view><view class="h2">{{stats.days}} 天</view>有记录</view><view><view class="h2">{{stats.count}} 餐</view>已用餐</view><view><view class="h2">¥{{stats.cost}}</view>花费</view></view>
+  <view class="muted">共 {{stats.kinds}} 道菜 · 每餐约 {{stats.avg}} 千卡</view>
+ </view>
+ <view class="line list" wx:for="{{['口味与忌口','我的收藏','饮食记录','体重记录','不感兴趣','体验设置']}}" wx:key="*this" data-v="{{['prefs','saved','logs','weight','blocked','settings'][index]}}" bindtap="open">
+  <image class="small" src="/assets/{{['sliders-horizontal','bookmark','clock-3','chart-no-axes-column','heart','settings-2'][index]}}.png"/><text class="flex">{{item}}</text><image class="tiny" src="/assets/chevron-right.png"/>
+ </view>
+ <view class="note">{{notice}}</view>
+</view>

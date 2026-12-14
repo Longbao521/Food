@@ -1,0 +1,34 @@
+<view class="pad play">
+ <view class="fun"><text class="rays">〃</text>交给饭团吧！<text class="rays">〃</text></view>
+ <view wx:if="{{editDate}}" class="green">{{editDate}} · {{meals[editSlot]}} 换餐</view>
+ <view wx:else class="row seg who">
+  <view wx:for="{{['单人','多人']}}" wx:key="*this" class="center flex {{multi==index?'sel':''}}" data-i="{{index}}" bindtap="multiplayer"><image class="small" src="/assets/{{index?'users':'user'}}-round{{multi==index?'-w':''}}.png"/>{{item}}</view>
+ </view>
+ <view class="wheelbox">
+  <image class="friend" src="/assets/wave.png"/>
+  <view class="shine">✧</view>
+  <view class="rim">
+   <view class="lamp" wx:for="{{bulbs}}" wx:key="*this" style="transform:rotate({{item}}deg)"></view>
+   <view class="disc" style="background:{{gradient}};transform:rotate({{angle}}deg);transition-duration:{{spinning&&!s.reduce&&kind!=='盲盒'?'2.7s':'0s'}}">
+    <view wx:for="{{sectors}}" wx:key="label" class="sector {{pool.length>6?'smaller':''}}" style="left:{{item.x}}%;top:{{item.y}}%;transform:translate(-50%,-50%) rotate({{-angle}}deg);transition:transform {{spinning&&!s.reduce&&kind!=='盲盒'?'2.7s':'0s'}} cubic-bezier(.15,.7,.1,1)">
+     <image wx:if="{{item.id>=0&&mode===0}}" class="bite" src="/assets/{{item.group}}.jpg"/>
+     <text wx:else class="sectorText">{{item.label}}</text>
+    </view>
+   </view>
+   <view class="pointer"></view>
+   <view class="spin center" data-v="转盘" bindtap="spin">{{eliminating?'淘汰':'转！'}}</view>
+  </view>
+ </view>
+ <view class="line tools">
+  <view wx:if="{{!editDate}}" class="center flex" bindtap="open" data-v="edit"><image class="small" src="/assets/pencil-line.png"/>编辑选项</view>
+  <view class="center flex" bindtap="open" data-v="random"><image class="small" src="/assets/dice-5.png"/>{{smart?'智能随机':'公平随机'}}<image class="tiny" src="/assets/chevron-down.png"/></view>
+ </view>
+ <view class="center gift" bindtap="spin" data-v="盲盒"><image class="present" src="/assets/gift-on.png"/>试试美食盲盒　›</view>
+ <view class="line views">
+  <view wx:if="{{!editDate}}" bindtap="open" data-v="edit">{{pool.length}} 道候选</view><view wx:else bindtap="tapTab" data-i="2">取消换餐</view>
+  <view bindtap="restore">恢复选项</view>
+  <view class="green strong" bindtap="open" data-v="random">{{eliminating?'退出淘汰赛':'玩淘汰赛'}} ›</view>
+ </view>
+ <view wx:if="{{multi}}" class="btn" bindtap="startMatch">双人默契挑战</view>
+ <view wx:if="{{!editDate}}" class="muted">{{multi?'请在同一部手机上轮流编辑，所有人共同参与。':'沿用今天的餐次和筛选，图片为菜品类别示意。'}}</view>
+</view>
